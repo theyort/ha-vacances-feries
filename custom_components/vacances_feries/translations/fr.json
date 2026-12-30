@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vacances scolaires et jours fériés",
+        "description": "Choisissez votre zone scolaire.",
+        "data": { "zone": "Zone" }
+      },
+      "reconfigure": {
+        "title": "Changer de zone scolaire",
+        "data": { "zone": "Zone" }
+      }
+    },
+    "error": {
+      "entites_existantes": "Ces entrées existent déjà : {entites}. Supprimez-les, puis validez à nouveau : l'intégration les recrée avec le même identifiant."
+    },
+    "abort": {
+      "reconfigure_successful": "Zone modifiée.",
+      "single_instance_allowed": "L'intégration est déjà configurée."
+    }
+  }
+}

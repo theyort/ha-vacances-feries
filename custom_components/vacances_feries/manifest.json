@@ -1,0 +1,16 @@
+{
+  "domain": "vacances_feries",
+  "name": "Vacances scolaires et jours fériés",
+  "categories": ["productivity_information"],
+  "codeowners": ["@theyort"],
+  "config_flow": true,
+  "connectivity": ["cloud"],
+  "dependencies": ["input_boolean"],
+  "documentation": "https://github.com/theyort/ha-vacances-feries",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/theyort/ha-vacances-feries/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

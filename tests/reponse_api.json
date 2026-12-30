@@ -1,0 +1,9 @@
+{"results": [
+  {"zones": "Zone A", "description": "Vacances d'Hiver", "population": "-", "start_date": "2027-02-13T00:00:00+01:00", "end_date": "2027-03-01T00:00:00+01:00", "n": 5},
+  {"zones": "Zone B", "description": "Vacances de Noël", "population": "-", "start_date": "2026-12-19T00:00:00+01:00", "end_date": "2027-01-04T00:00:00+01:00", "n": 5},
+  {"zones": "Zone C", "description": "Vacances de Noël", "population": "-", "start_date": "2026-12-19T00:00:00+01:00", "end_date": "2027-01-04T00:00:00+01:00", "n": 5},
+  {"zones": "Zone C", "description": "Vacances d'Hiver", "population": "-", "start_date": "2027-02-06T00:00:00+01:00", "end_date": "2027-02-22T00:00:00+01:00", "n": 5},
+  {"zones": "Zone C", "description": "Pont de l'Ascension", "population": "-", "start_date": "2027-05-07T00:00:00+02:00", "end_date": "2027-05-07T00:00:00+02:00", "n": 5},
+  {"zones": "Zone C", "description": "Vacances d'Été", "population": "Enseignants", "start_date": "2027-07-03T00:00:00+02:00", "end_date": "2027-09-01T00:00:00+02:00", "n": 5},
+  {"zones": "Zone C", "description": "Vacances d'Été", "population": "Élèves", "start_date": "2027-07-03T00:00:00+02:00", "end_date": "2027-09-02T00:00:00+02:00", "n": 5}
+]}

@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "French school holidays and public holidays",
+        "description": "Choose your school zone.",
+        "data": { "zone": "Zone" }
+      },
+      "reconfigure": {
+        "title": "Change school zone",
+        "data": { "zone": "Zone" }
+      }
+    },
+    "error": {
+      "entites_existantes": "These helpers already exist: {entites}. Delete them, then submit again: the integration recreates them with the same ID."
+    },
+    "abort": {
+      "reconfigure_successful": "Zone changed.",
+      "single_instance_allowed": "The integration is already configured."
+    }
+  }
+}
