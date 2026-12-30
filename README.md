@@ -12,7 +12,7 @@ Intégration Home Assistant qui dit simplement si l'on est en vacances scolaires
 
 [![Ouvrir ce dépôt dans la Marketplace de Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=theyort&repository=ha-vacances-feries&category=integration)
 
-Ou à la main : **Paramètres → Marketplace → Ajouter depuis un lien**, avec `https://github.com/theyort/ha-vacances-feries` et le type **Intégration**.
+Ou à la main : **Paramètres → Marketplace → Ajouter grâce à un lien**, avec `https://github.com/theyort/ha-vacances-feries` et le type **Intégration**.
 Avant Home Assistant 2026.11, ajoutez la même adresse dans HACS, comme dépôt personnalisé.
 <!-- ha-marketplace:exclude-end -->
 
@@ -37,4 +37,4 @@ Changez `version` dans `custom_components/vacances_feries/manifest.json` et envo
 
 ## Licence
 
-[PolyForm Noncommercial 1.0.0](LICENSE)
+[MIT](LICENSE)
