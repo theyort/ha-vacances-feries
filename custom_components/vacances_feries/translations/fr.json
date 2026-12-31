@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Vacances scolaires et jours fériés",
-        "description": "Choisissez votre département : il détermine la zone scolaire et, en Alsace-Moselle, les deux jours fériés supplémentaires.",
+        "description": "Choisissez votre département : il détermine la zone scolaire et, en Alsace-Moselle, les deux jours fériés supplémentaires.\n\nLes entrées input_boolean.vacances_scolaires et input_boolean.jour_ferie sont créées si elles n'existent pas. Si elles sont déjà en place, elles sont conservées et mises à jour.",
         "data": { "departement": "Département" }
       },
       "reconfigure": {
@@ -12,8 +12,7 @@
       }
     },
     "error": {
-      "departement_inconnu": "Choisissez un département dans la liste.",
-      "entites_existantes": "Ces entrées existent déjà : {entites}. Supprimez-les, puis validez à nouveau : l'intégration les recrée avec le même identifiant."
+      "departement_inconnu": "Choisissez un département dans la liste."
     },
     "abort": {
       "reconfigure_successful": "Département modifié.",

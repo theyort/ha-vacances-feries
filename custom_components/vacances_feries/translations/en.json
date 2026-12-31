@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "French school holidays and public holidays",
-        "description": "Choose your département: it sets the school zone and, in Alsace-Moselle, the two extra public holidays.",
+        "description": "Choose your département: it sets the school zone and, in Alsace-Moselle, the two extra public holidays.\n\nThe input_boolean.vacances_scolaires and input_boolean.jour_ferie helpers are created if they do not exist. If they are already there, they are kept and updated.",
         "data": { "departement": "Département" }
       },
       "reconfigure": {
@@ -12,8 +12,7 @@
       }
     },
     "error": {
-      "departement_inconnu": "Choose a département from the list.",
-      "entites_existantes": "These helpers already exist: {entites}. Delete them, then submit again: the integration recreates them with the same ID."
+      "departement_inconnu": "Choose a département from the list."
     },
     "abort": {
       "reconfigure_successful": "Département changed.",

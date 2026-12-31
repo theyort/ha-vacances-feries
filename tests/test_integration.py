@@ -174,26 +174,42 @@ async def test_premiere_installation_sans_reseau(
     assert etats(hass) == ("on", "off")
 
 
-async def test_entrees_deja_presentes(
-    hass: HomeAssistant, aioclient_mock, hass_storage, reponse_api: dict
+async def test_entree_deja_presente(
+    hass: HomeAssistant, freezer, aioclient_mock, hass_storage, reponse_api: dict
 ) -> None:
-    """Les anciennes entrées doivent être supprimées avant l'installation."""
+    """Une entrée existante est conservée et pilotée ; seule l'autre est créée."""
     aioclient_mock.get(API_URL, json=reponse_api)
     hass_storage["input_boolean"] = {
         "version": 1,
-        "data": {"items": [{"id": "jour_ferie", "name": "Jour férié"}]},
+        "data": {
+            "items": [{"id": "jour_ferie", "name": "Jour férié", "initial": True}]
+        },
     }
     resultat = await installer(hass)
-    assert resultat["errors"] == {"base": "entites_existantes"}
-
-    er.async_get(hass).async_remove(FERIE)
-    await hass.async_block_till_done()
-    resultat = await hass.config_entries.flow.async_configure(
-        resultat["flow_id"], {"departement": "92"}
-    )
-    await hass.async_block_till_done()
     assert resultat["type"] is FlowResultType.CREATE_ENTRY
     assert etats(hass) == ("on", "off")
+    assert len(hass.states.async_all("input_boolean")) == 2
+    registre = er.async_get(hass)
+    assert registre.async_get(VACANCES).platform == DOMAIN
+    assert registre.async_get(FERIE).platform == "input_boolean"
+
+    # Un changement manuel tient aussi jusqu'à minuit
+    await hass.services.async_call(
+        "input_boolean", "turn_on", {"entity_id": FERIE}, blocking=True
+    )
+    await aller_a(hass, freezer, "2026-12-30 23:59:58+01:00")
+    assert etats(hass) == ("on", "on")
+    await aller_a(hass, freezer, "2026-12-31 00:00:00+01:00")
+    assert etats(hass) == ("on", "off")
+    await aller_a(hass, freezer, "2027-01-01 00:00:00+01:00")
+    assert etats(hass) == ("on", "on")
+
+    # Retirer l'intégration ne supprime que ce qu'elle a créé
+    entree = resultat["result"]
+    await hass.config_entries.async_remove(entree.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(VACANCES) is None
+    assert hass.states.get(FERIE).state == "on"
 
 
 async def test_changement_de_departement_et_suppression(

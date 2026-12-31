@@ -22,7 +22,7 @@ Avant Home Assistant 2026.11, ajoutez la même adresse dans HACS, comme dépôt 
 
 **Paramètres → Appareils et services → Ajouter une intégration**, puis choisissez votre département. Il détermine la zone scolaire (A, B, C ou Corse) et les jours fériés. Pour en changer ensuite : menu ⋮ de l'intégration → **Reconfigurer**.
 
-Si des entrées portent déjà ces identifiants, l'assistant demande de les supprimer d'abord. Vos automatisations continuent de fonctionner, puisque les identifiants restent les mêmes.
+Si ces deux entrées existent déjà, elles sont conservées et simplement mises à jour : rien à supprimer, et vos automatisations continuent de fonctionner. Seules celles qui manquent sont créées.
 
 ## Fonctionnement
 

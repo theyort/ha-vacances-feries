@@ -7,7 +7,6 @@ CONF_ZONE = "zone"
 
 VACANCES = "vacances_scolaires"
 FERIE = "jour_ferie"
-ENTITES = (f"input_boolean.{VACANCES}", f"input_boolean.{FERIE}")
 
 # Noms des zones dans l'API
 ZONES = ("Zone A", "Zone B", "Zone C", "Corse")
