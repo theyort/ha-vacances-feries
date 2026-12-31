@@ -4,6 +4,19 @@ from datetime import date, timedelta
 
 type Periode = tuple[date, date]  # premier et dernier jour, tous deux inclus
 
+FERIES_FIXES = {
+    (1, 1),
+    (5, 1),
+    (5, 8),
+    (7, 14),
+    (8, 15),
+    (11, 1),
+    (11, 11),
+    (12, 25),
+}
+# Jours après Pâques : lundi de Pâques, jeudi de l'Ascension, lundi de Pentecôte
+FERIES_MOBILES = {1, 39, 50}
+
 
 def paques(annee: int) -> date:
     """Dimanche de Pâques (calendrier grégorien, algorithme de Meeus)."""
@@ -19,21 +32,14 @@ def paques(annee: int) -> date:
     return date(annee, mois, jour + 1)
 
 
-def est_ferie(jour: date) -> bool:
-    """Indique si le jour est l'un des 11 jours fériés légaux de métropole."""
-    if (jour.month, jour.day) in {
-        (1, 1),
-        (5, 1),
-        (5, 8),
-        (7, 14),
-        (8, 15),
-        (11, 1),
-        (11, 11),
-        (12, 25),
-    }:
+def est_ferie(jour: date, alsace_moselle: bool) -> bool:
+    """Indique si le jour est férié : 11 jours en métropole, 13 en Alsace-Moselle."""
+    date_fixe = (jour.month, jour.day)
+    apres_paques = (jour - paques(jour.year)).days
+    if date_fixe in FERIES_FIXES or apres_paques in FERIES_MOBILES:
         return True
-    # Lundi de Pâques, jeudi de l'Ascension, lundi de Pentecôte
-    return (jour - paques(jour.year)).days in (1, 39, 50)
+    # Droit local : Saint-Étienne et Vendredi saint
+    return alsace_moselle and (date_fixe == (12, 26) or apres_paques == -2)
 
 
 def lire_periodes(reponse: dict) -> dict[str, list[Periode]]:

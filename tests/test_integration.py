@@ -13,7 +13,10 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
 from custom_components.vacances_feries.const import DOMAIN
 from custom_components.vacances_feries.coordinator import API_URL
@@ -28,14 +31,14 @@ async def _soir_du_30_decembre(hass: HomeAssistant, freezer) -> None:
     freezer.move_to("2026-12-30 19:00:00+01:00")
 
 
-async def installer(hass: HomeAssistant, zone: str = "Zone C") -> dict:
+async def installer(hass: HomeAssistant, departement: str = "92") -> dict:
     """Ajoute l'intégration comme depuis l'interface."""
     await async_setup_component(hass, "input_boolean", {})
     flux = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
     resultat = await hass.config_entries.flow.async_configure(
-        flux["flow_id"], {"zone": zone}
+        flux["flow_id"], {"departement": departement}
     )
     await hass.async_block_till_done()
     return resultat
@@ -74,6 +77,67 @@ async def test_minuit_et_forcage(
     await aller_a(hass, freezer, "2027-01-04 00:00:00+01:00")
     assert etats(hass) == ("off", "off")
     assert aioclient_mock.call_count == 1
+
+
+@pytest.mark.parametrize(
+    ("departement", "titre", "ferie"),
+    [("67", "Bas-Rhin (Zone B)", "on"), ("54", "Meurthe-et-Moselle (Zone B)", "off")],
+)
+async def test_alsace_moselle(
+    hass: HomeAssistant,
+    freezer,
+    aioclient_mock,
+    reponse_api: dict,
+    departement: str,
+    titre: str,
+    ferie: str,
+) -> None:
+    """Vendredi saint et 26 décembre : fériés seulement en Alsace-Moselle."""
+    aioclient_mock.get(API_URL, json=reponse_api)
+    resultat = await installer(hass, departement)
+    assert resultat["title"] == titre
+    assert resultat["data"] == {"departement": departement, "zone": "Zone B"}
+
+    for jour in ("2027-03-26", "2027-12-26"):
+        await aller_a(hass, freezer, f"{jour} 00:00:00+01:00")
+        assert hass.states.get(FERIE).state == ferie
+
+
+@pytest.mark.parametrize("saisie", ["", "Rhin"])
+async def test_departement_inconnu(hass: HomeAssistant, saisie: str) -> None:
+    """Une saisie hors de la liste est refusée."""
+    resultat = await installer(hass, saisie)
+    assert resultat["errors"] == {"departement": "departement_inconnu"}
+
+
+async def test_mise_a_jour_depuis_la_1_0_0(
+    hass: HomeAssistant, aioclient_mock, hass_storage, reponse_api: dict
+) -> None:
+    """Une configuration avec la zone seule reste valable, puis se complète."""
+    aioclient_mock.get(API_URL, json=reponse_api)
+    hass_storage[DOMAIN] = {
+        "version": 1,
+        "data": {
+            "date": "2026-12-30",
+            "zones": {"Zone C": [["2026-12-19", "2027-01-03"]]},
+        },
+    }
+    entree = MockConfigEntry(domain=DOMAIN, data={"zone": "Zone C"})
+    entree.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entree.entry_id)
+    assert etats(hass) == ("on", "off")
+    assert aioclient_mock.call_count == 0
+
+    flux = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_RECONFIGURE, "entry_id": entree.entry_id}
+    )
+    await hass.config_entries.flow.async_configure(
+        flux["flow_id"], {"departement": "68"}
+    )
+    await hass.async_block_till_done()
+    assert entree.title == "Haut-Rhin (Zone B)"
+    assert etats(hass) == ("on", "off")
+    assert aioclient_mock.call_count == 1  # zone absente du cache
 
 
 @pytest.mark.parametrize("panne", [{"status": 503}, {"json": {"results": []}}])
@@ -125,14 +189,14 @@ async def test_entrees_deja_presentes(
     er.async_get(hass).async_remove(FERIE)
     await hass.async_block_till_done()
     resultat = await hass.config_entries.flow.async_configure(
-        resultat["flow_id"], {"zone": "Zone C"}
+        resultat["flow_id"], {"departement": "92"}
     )
     await hass.async_block_till_done()
     assert resultat["type"] is FlowResultType.CREATE_ENTRY
     assert etats(hass) == ("on", "off")
 
 
-async def test_changement_de_zone_et_suppression(
+async def test_changement_de_departement_et_suppression(
     hass: HomeAssistant,
     freezer,
     aioclient_mock,
@@ -140,7 +204,7 @@ async def test_changement_de_zone_et_suppression(
     reponse_api: dict,
     caplog,
 ) -> None:
-    """Le 7 février 2027, la zone C est en vacances, pas la zone A."""
+    """Le 7 février 2027, les Hauts-de-Seine sont en vacances, pas le Rhône."""
     aioclient_mock.get(API_URL, json=reponse_api)
     await installer(hass)
     await aller_a(hass, freezer, "2027-02-07 00:00:00+01:00")
@@ -150,7 +214,9 @@ async def test_changement_de_zone_et_suppression(
     flux = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_RECONFIGURE, "entry_id": entree.entry_id}
     )
-    await hass.config_entries.flow.async_configure(flux["flow_id"], {"zone": "Zone A"})
+    await hass.config_entries.flow.async_configure(
+        flux["flow_id"], {"departement": "69"}
+    )
     await hass.async_block_till_done()
     assert etats(hass) == ("off", "off")
 

@@ -4,8 +4,8 @@ Intégration Home Assistant qui dit simplement si l'on est en vacances scolaires
 
 | Entité | Active quand |
 | --- | --- |
-| `input_boolean.vacances_scolaires` | les élèves de votre zone (A, B ou C) sont en vacances |
-| `input_boolean.jour_ferie` | c'est l'un des 11 jours fériés légaux |
+| `input_boolean.vacances_scolaires` | les élèves de votre département sont en vacances |
+| `input_boolean.jour_ferie` | c'est un jour férié dans votre département |
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -20,7 +20,7 @@ Avant Home Assistant 2026.11, ajoutez la même adresse dans HACS, comme dépôt 
 
 [![Ajouter l'intégration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=vacances_feries)
 
-**Paramètres → Appareils et services → Ajouter une intégration**, puis choisissez votre zone. Pour en changer ensuite : menu ⋮ de l'intégration → **Reconfigurer**.
+**Paramètres → Appareils et services → Ajouter une intégration**, puis choisissez votre département. Il détermine la zone scolaire (A, B, C ou Corse) et les jours fériés. Pour en changer ensuite : menu ⋮ de l'intégration → **Reconfigurer**.
 
 Si des entrées portent déjà ces identifiants, l'assistant demande de les supprimer d'abord. Vos automatisations continuent de fonctionner, puisque les identifiants restent les mêmes.
 
@@ -29,7 +29,8 @@ Si des entrées portent déjà ces identifiants, l'assistant demande de les supp
 - L'état change à minuit. Une modification manuelle tient jusqu'au minuit suivant.
 - Le jour de la reprise des cours ne compte pas comme un jour de vacances.
 - Le [calendrier scolaire officiel](https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/) est téléchargé une fois par semaine. En cas de panne, le dernier calendrier enregistré est utilisé.
-- Les jours fériés sont calculés sur place, sans Internet. Les deux jours propres à l'Alsace-Moselle ne sont pas pris en compte.
+- Les jours fériés sont calculés sur place, sans Internet : les 11 jours légaux, plus le Vendredi saint et le 26 décembre en Moselle, dans le Bas-Rhin et dans le Haut-Rhin.
+- En Alsace-Moselle, la loi ne rend le Vendredi saint férié que dans les communes qui ont un temple protestant ou une église mixte. L'intégration le considère comme férié dans tout le département.
 
 ## Publier une nouvelle version
 

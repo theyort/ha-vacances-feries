@@ -13,7 +13,15 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .calendrier import Periode, est_en_vacances, est_ferie, lire_periodes
-from .const import CONF_ZONE, DOMAIN, FERIE, VACANCES, ZONES
+from .const import (
+    ALSACE_MOSELLE,
+    CONF_DEPARTEMENT,
+    CONF_ZONE,
+    DOMAIN,
+    FERIE,
+    VACANCES,
+    ZONES,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -27,7 +35,7 @@ type VacancesConfigEntry = ConfigEntry[VacancesCoordinator]
 
 
 def ouvrir_cache(hass: HomeAssistant) -> Store:
-    """Fichier .storage/vacances_feries, qui contient le calendrier des 3 zones."""
+    """Fichier .storage/vacances_feries : le calendrier de toutes les zones."""
     return Store(hass, 1, DOMAIN)
 
 
@@ -43,23 +51,28 @@ class VacancesCoordinator(DataUpdateCoordinator[dict[str, bool]]):
 
     async def _async_update_data(self) -> dict[str, bool]:
         """Calcule l'état du jour."""
-        zone = self.config_entry.data[CONF_ZONE]
-        periodes = (await self._async_calendrier())[zone]
+        configuration = self.config_entry.data
+        periodes = await self._async_periodes(configuration[CONF_ZONE])
+        # Absent des configurations créées avec la version 1.0.0
+        departement = configuration.get(CONF_DEPARTEMENT)
         aujourdhui = dt_util.now().date()
         return {
             VACANCES: est_en_vacances(aujourdhui, periodes),
-            FERIE: est_ferie(aujourdhui),
+            FERIE: est_ferie(aujourdhui, departement in ALSACE_MOSELLE),
         }
 
-    async def _async_calendrier(self) -> dict[str, list[Periode]]:
-        """Retourne le calendrier en cache, renouvelé s'il a plus d'une semaine."""
+    async def _async_periodes(self, zone: str) -> list[Periode]:
+        """Lit les vacances de la zone en cache, renouvelé après une semaine."""
         aujourdhui = dt_util.now().date()
         cache = await self._cache.async_load()
+        if cache and zone not in cache["zones"]:
+            cache = None
         if cache and aujourdhui - date.fromisoformat(cache["date"]) < VALIDITE_CACHE:
-            return _decoder(cache["zones"])
+            return _decoder(cache["zones"][zone])
 
         try:
             zones = await self._async_telecharger(aujourdhui)
+            periodes = zones[zone]
         except (ClientError, TimeoutError, KeyError, TypeError, ValueError) as err:
             if not cache:
                 raise UpdateFailed(
@@ -70,15 +83,18 @@ class VacancesCoordinator(DataUpdateCoordinator[dict[str, bool]]):
                 err,
                 cache["date"],
             )
-            return _decoder(cache["zones"])
+            return _decoder(cache["zones"][zone])
 
         await self._cache.async_save(
-            {"date": aujourdhui.isoformat(), "zones": _encoder(zones)}
+            {
+                "date": aujourdhui.isoformat(),
+                "zones": {nom: _encoder(liste) for nom, liste in zones.items()},
+            }
         )
-        return zones
+        return periodes
 
     async def _async_telecharger(self, aujourdhui: date) -> dict[str, list[Periode]]:
-        """Télécharge les vacances en cours et à venir des trois zones."""
+        """Télécharge les vacances en cours et à venir de toutes les zones."""
         champs = "zones,description,population,start_date,end_date"
         liste_zones = ",".join(f'"{zone}"' for zone in ZONES)
         async with asyncio.timeout(30):
@@ -98,24 +114,14 @@ class VacancesCoordinator(DataUpdateCoordinator[dict[str, bool]]):
                 },
             )
             reponse.raise_for_status()
-            zones = lire_periodes(await reponse.json())
-        if manquantes := ZONES.keys() - zones.keys():
-            raise ValueError(f"réponse sans {', '.join(sorted(manquantes))}")
-        return zones
+            return lire_periodes(await reponse.json())
 
 
-def _encoder(zones: dict[str, list[Periode]]) -> dict[str, list[list[str]]]:
-    return {
-        zone: [[debut.isoformat(), fin.isoformat()] for debut, fin in periodes]
-        for zone, periodes in zones.items()
-    }
+def _encoder(periodes: list[Periode]) -> list[list[str]]:
+    return [[debut.isoformat(), fin.isoformat()] for debut, fin in periodes]
 
 
-def _decoder(zones: dict[str, list[list[str]]]) -> dict[str, list[Periode]]:
-    return {
-        zone: [
-            (date.fromisoformat(debut), date.fromisoformat(fin))
-            for debut, fin in periodes
-        ]
-        for zone, periodes in zones.items()
-    }
+def _decoder(periodes: list[list[str]]) -> list[Periode]:
+    return [
+        (date.fromisoformat(debut), date.fromisoformat(fin)) for debut, fin in periodes
+    ]

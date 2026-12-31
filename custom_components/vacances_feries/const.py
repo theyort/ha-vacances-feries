@@ -2,21 +2,115 @@
 
 DOMAIN = "vacances_feries"
 
+CONF_DEPARTEMENT = "departement"
 CONF_ZONE = "zone"
-
-# Valeur envoyée à l'API -> libellé affiché dans l'interface
-ZONES = {
-    "Zone A": (
-        "Zone A : Besançon, Bordeaux, Clermont-Ferrand, Dijon, Grenoble, "
-        "Limoges, Lyon, Poitiers"
-    ),
-    "Zone B": (
-        "Zone B : Aix-Marseille, Amiens, Lille, Nancy-Metz, Nantes, Nice, "
-        "Normandie, Orléans-Tours, Reims, Rennes, Strasbourg"
-    ),
-    "Zone C": "Zone C : Créteil, Montpellier, Paris, Toulouse, Versailles",
-}
 
 VACANCES = "vacances_scolaires"
 FERIE = "jour_ferie"
 ENTITES = (f"input_boolean.{VACANCES}", f"input_boolean.{FERIE}")
+
+# Noms des zones dans l'API
+ZONES = ("Zone A", "Zone B", "Zone C", "Corse")
+
+# Départements où le Vendredi saint et le 26 décembre sont aussi fériés
+ALSACE_MOSELLE = ("57", "67", "68")
+
+# Code -> (nom, zone scolaire)
+DEPARTEMENTS = {
+    "01": ("Ain", "Zone A"),
+    "02": ("Aisne", "Zone B"),
+    "03": ("Allier", "Zone A"),
+    "04": ("Alpes-de-Haute-Provence", "Zone B"),
+    "05": ("Hautes-Alpes", "Zone B"),
+    "06": ("Alpes-Maritimes", "Zone B"),
+    "07": ("Ardèche", "Zone A"),
+    "08": ("Ardennes", "Zone B"),
+    "09": ("Ariège", "Zone C"),
+    "10": ("Aube", "Zone B"),
+    "11": ("Aude", "Zone C"),
+    "12": ("Aveyron", "Zone C"),
+    "13": ("Bouches-du-Rhône", "Zone B"),
+    "14": ("Calvados", "Zone B"),
+    "15": ("Cantal", "Zone A"),
+    "16": ("Charente", "Zone A"),
+    "17": ("Charente-Maritime", "Zone A"),
+    "18": ("Cher", "Zone B"),
+    "19": ("Corrèze", "Zone A"),
+    "2A": ("Corse-du-Sud", "Corse"),
+    "2B": ("Haute-Corse", "Corse"),
+    "21": ("Côte-d'Or", "Zone A"),
+    "22": ("Côtes-d'Armor", "Zone B"),
+    "23": ("Creuse", "Zone A"),
+    "24": ("Dordogne", "Zone A"),
+    "25": ("Doubs", "Zone A"),
+    "26": ("Drôme", "Zone A"),
+    "27": ("Eure", "Zone B"),
+    "28": ("Eure-et-Loir", "Zone B"),
+    "29": ("Finistère", "Zone B"),
+    "30": ("Gard", "Zone C"),
+    "31": ("Haute-Garonne", "Zone C"),
+    "32": ("Gers", "Zone C"),
+    "33": ("Gironde", "Zone A"),
+    "34": ("Hérault", "Zone C"),
+    "35": ("Ille-et-Vilaine", "Zone B"),
+    "36": ("Indre", "Zone B"),
+    "37": ("Indre-et-Loire", "Zone B"),
+    "38": ("Isère", "Zone A"),
+    "39": ("Jura", "Zone A"),
+    "40": ("Landes", "Zone A"),
+    "41": ("Loir-et-Cher", "Zone B"),
+    "42": ("Loire", "Zone A"),
+    "43": ("Haute-Loire", "Zone A"),
+    "44": ("Loire-Atlantique", "Zone B"),
+    "45": ("Loiret", "Zone B"),
+    "46": ("Lot", "Zone C"),
+    "47": ("Lot-et-Garonne", "Zone A"),
+    "48": ("Lozère", "Zone C"),
+    "49": ("Maine-et-Loire", "Zone B"),
+    "50": ("Manche", "Zone B"),
+    "51": ("Marne", "Zone B"),
+    "52": ("Haute-Marne", "Zone B"),
+    "53": ("Mayenne", "Zone B"),
+    "54": ("Meurthe-et-Moselle", "Zone B"),
+    "55": ("Meuse", "Zone B"),
+    "56": ("Morbihan", "Zone B"),
+    "57": ("Moselle", "Zone B"),
+    "58": ("Nièvre", "Zone A"),
+    "59": ("Nord", "Zone B"),
+    "60": ("Oise", "Zone B"),
+    "61": ("Orne", "Zone B"),
+    "62": ("Pas-de-Calais", "Zone B"),
+    "63": ("Puy-de-Dôme", "Zone A"),
+    "64": ("Pyrénées-Atlantiques", "Zone A"),
+    "65": ("Hautes-Pyrénées", "Zone C"),
+    "66": ("Pyrénées-Orientales", "Zone C"),
+    "67": ("Bas-Rhin", "Zone B"),
+    "68": ("Haut-Rhin", "Zone B"),
+    "69": ("Rhône", "Zone A"),
+    "70": ("Haute-Saône", "Zone A"),
+    "71": ("Saône-et-Loire", "Zone A"),
+    "72": ("Sarthe", "Zone B"),
+    "73": ("Savoie", "Zone A"),
+    "74": ("Haute-Savoie", "Zone A"),
+    "75": ("Paris", "Zone C"),
+    "76": ("Seine-Maritime", "Zone B"),
+    "77": ("Seine-et-Marne", "Zone C"),
+    "78": ("Yvelines", "Zone C"),
+    "79": ("Deux-Sèvres", "Zone A"),
+    "80": ("Somme", "Zone B"),
+    "81": ("Tarn", "Zone C"),
+    "82": ("Tarn-et-Garonne", "Zone C"),
+    "83": ("Var", "Zone B"),
+    "84": ("Vaucluse", "Zone B"),
+    "85": ("Vendée", "Zone B"),
+    "86": ("Vienne", "Zone A"),
+    "87": ("Haute-Vienne", "Zone A"),
+    "88": ("Vosges", "Zone B"),
+    "89": ("Yonne", "Zone A"),
+    "90": ("Territoire de Belfort", "Zone A"),
+    "91": ("Essonne", "Zone C"),
+    "92": ("Hauts-de-Seine", "Zone C"),
+    "93": ("Seine-Saint-Denis", "Zone C"),
+    "94": ("Val-de-Marne", "Zone C"),
+    "95": ("Val-d'Oise", "Zone C"),
+}
